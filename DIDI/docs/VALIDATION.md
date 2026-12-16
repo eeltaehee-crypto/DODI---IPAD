@@ -64,3 +64,9 @@ Mac에서 빌드 후: 홈 탐색, 그림 도구, 빈 그림 거부, PNG 투명�
 ## 아직 구현하지 않은 기능
 
 사물 영역 분할·정교한 가림·3D 공간 고정·선택적인 얼굴 위치 분석·부위별 캐릭터 리깅·전문 발음 점수·법적 보호자 인증. 이 기능은 테스트 대기와 구분하여 미구현으로 유지합니다.
+
+## Safari 듀얼 카메라 검토 (2026-12-16)
+
+- iPad Safari의 웹 카메라 경로는 `getUserMedia` 한 스트림만 엽니다. 전면/후면을 동시에 쓸 수 있다고 가정하지 않으며 PIP를 흉내 내는 정지 영상이나 이중 렌더 화면도 만들지 않습니다. WebKit의 공개 이슈에는 iOS Safari에서 여러 카메라 동시 `getUserMedia`가 지원되지 않는 동작이 기록되어 있습니다.
+- 동시 전·후면 화면이 필요한 경우 네이티브 iPad 앱 경로를 사용합니다. `CameraEngine`은 `AVCaptureMultiCamSession.isMultiCamSupported`, 지원 카메라 조합, 입력별 MultiCam 가능 포맷과 hardware/system pressure cost를 확인하고, 지원하지 않으면 실제 단독 모드 오류를 표시합니다.
+- 이 코드는 Windows에서 검토했습니다. 실제 iPad 모델·iPadOS 조합의 듀얼 카메라 실행 및 장시간 성능은 아직 기기에서 검증되지 않았습니다.
