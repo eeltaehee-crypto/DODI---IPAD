@@ -1,0 +1,1 @@
+PASS: 21 Swift files parse with tree-sitter-swift. Not a Swift type check or build.

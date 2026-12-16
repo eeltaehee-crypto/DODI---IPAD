@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {StabilityGate,accepts,containRect,iou,nextLevel} from '../dist/core.js';
+test('stable target requires time and repeated observations',()=>{const gate=new StabilityGate(),box=[10,10,100,100];assert.equal(gate.update('book',box,0),false);assert.equal(gate.update('book',box,300),false);assert.equal(gate.update('book',box,600),false);assert.equal(gate.update('book',box,900),true)});
+test('new instance, long gaps and changed labels reset the target',()=>{const g=new StabilityGate(),b=[0,0,40,40];g.update('cup',b,0);g.update('cup',b,400);assert.equal(g.update('cup',b,800),true);assert.equal(g.update('cup',[200,200,40,40],1000),false);assert.equal(g.update('cup',[200,200,40,40],4000),false);assert.equal(g.update('book',[200,200,40,40],4500),false)});
+test('answer matching rejects substrings and negation',()=>{assert.equal(accepts("It's a book!",'book'),true);assert.equal(accepts('not a book','book'),false);assert.equal(accepts('bookshelf','book'),false);assert.equal(accepts('Here!','book',true),true);assert.equal(accepts('nowhere','book',true),false)});
+test('video contain coordinates include letterboxing',()=>{const actual=containRect([0,0,640,480],[640,480],[1000,500]);const expected=[1000/6,0,2000/3,500];actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-6))});
+test('overlap and automatic level boundaries',()=>{assert.equal(iou([0,0,10,10],[20,20,10,10]),0);assert.equal(iou([0,0,10,10],[0,0,10,10]),1);assert.equal(nextLevel(Array(5).fill({level:1}),1,true),2);assert.equal(nextLevel(Array(5).fill({level:1}),1,false),1);assert.equal(nextLevel(Array(5).fill({level:5}),5,true),5)});
